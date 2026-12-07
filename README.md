@@ -2,15 +2,15 @@
 
 Train a physics-informed U-Net to locate persistent ultrasound probe dropout and estimate its width, depth and displayed intensity deficit.
 
-## Run locally (Windows PowerShell)
+## Run locally (Windows Command Prompt (cmd))
 
 Install Python 3.10–3.13 and Git first. For a new checkout:
 
-```powershell
+```cmd
 git clone https://github.com/SamJButler94/auto-us-qa.git
 cd auto-us-qa
 winget install --id UB-Mannheim.TesseractOCR --exact
-$env:Path += ";C:\Program Files\Tesseract-OCR"
+set "PATH=%PATH%;C:\Program Files\Tesseract-OCR"
 tesseract --version
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -19,13 +19,13 @@ python -m venv .venv
 
 For an NVIDIA GPU, use the CUDA installation command from the [PyTorch selector](https://pytorch.org/get-started/locally/) instead of the last line (replace `pip` with `.\.venv\Scripts\python.exe -m pip`). Verify CUDA:
 
-```powershell
+```cmd
 .\.venv\Scripts\python.exe -c "import torch; print(torch.cuda.is_available())"
 ```
 
 Run the full dataset preparation, training and evaluation:
 
-```powershell
+```cmd
 .\.venv\Scripts\python.exe -m development.run --accept-noncommercial
 ```
 
@@ -35,15 +35,15 @@ Rerun the same command to resume. If opening a new terminal, repeat the PATH com
 
 Wait for the training command to finish successfully. Check that `development/medians/Complete.json` and the following files in `../unet-model` exist: `model.pt`, `checkpoint.pt`, `trace.json`, `cases.csv`, `metrics.json`.
 
-From the `auto-us-qa` folder in PowerShell, insert a USB memory stick (replace `E:` with its actual drive letter):
+From the `auto-us-qa` folder in Command Prompt, insert a USB memory stick (replace `E:` with its actual drive letter):
 
-```powershell
-$destination = "E:\Auto-US-QA-results"
-New-Item -ItemType Directory -Force -Path $destination
-Copy-Item ..\unet-model -Destination $destination -Recurse
-Copy-Item .\development\medians -Destination $destination -Recurse
-Copy-Item .\settings.json -Destination $destination
-git rev-parse HEAD | Set-Content "$destination\commit.txt"
+```cmd
+set "DEST=E:\Auto-US-QA-results"
+mkdir "%DEST%"
+xcopy "..\unet-model" "%DEST%\unet-model\" /E /I /Y
+xcopy "development\medians" "%DEST%\medians\" /E /I /Y
+copy /Y settings.json "%DEST%\settings.json"
+git rev-parse HEAD > "%DEST%\commit.txt"
 ```
 
 Check the copied files before safely ejecting the drive. Return this folder to Sam. Do not copy the raw DICOM files, `monai-cache` or `.venv`. The checkpoint allows training to resume with the original median data and settings. Keep the original files until the transfer is verified.
