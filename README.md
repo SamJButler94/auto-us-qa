@@ -14,12 +14,12 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Install the CUDA 12.8 build of PyTorch ([official PyTorch instructions](https://pytorch.org/get-started/previous-versions/)). A separate CUDA Toolkit installation is not required.
+Install the CUDA 12.6 build of PyTorch (compatible with the GTX 1080) ([official PyTorch instructions](https://pytorch.org/get-started/previous-versions/)). A separate CUDA Toolkit installation is not required.
 
 ```cmd
 nvidia-smi
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+.\.venv\Scripts\python.exe -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu126
 ```
 
 Verify GPU convolution and backpropagation before downloading the dataset:
@@ -28,7 +28,7 @@ Verify GPU convolution and backpropagation before downloading the dataset:
 .\.venv\Scripts\python.exe -c "import torch; assert torch.version.cuda and torch.cuda.is_available(); print(torch.cuda.get_device_name(0)); m=torch.nn.Conv2d(1,8,3).cuda(); m(torch.rand(2,1,80,256,device='cuda')).mean().backward(); torch.cuda.synchronize(); print('GPU test passed')"
 ```
 
-If installation or the GPU test fails, stop and report the error. An older NVIDIA GPU may require a different PyTorch/CUDA build.
+If installation or the GPU test fails, stop and report the error. The GTX 1080 requires the CUDA 12.6 build rather than CUDA 12.8 or later.
 
 Run the full dataset preparation, training and evaluation:
 
