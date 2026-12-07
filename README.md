@@ -41,3 +41,15 @@ Run the full dataset preparation, training and evaluation:
 ```
 
 Rerun the same command to resume. If opening a new terminal, repeat the PATH command. Results: `../unet-model`.
+
+## When training has finished
+
+Once training has finished successfully, use Windows File Explorer to copy the following to a USB memory stick:
+
+- The entire `unet-model` folder (next to the `auto-us-qa` folder).
+- The entire `medians` folder (inside `auto-us-qa/development`).
+- `settings.json` (inside `auto-us-qa`).
+
+Check that `unet-model` contains `model.pt`, `checkpoint.pt`, `trace.json`, `cases.csv` and `metrics.json`, and that `medians` contains `Complete.json`. Safely eject the USB stick and return it to Sam. Keep the originals until the transfer has been checked.
+
+Do not copy `monai-cache`, `.venv` or raw DICOM files. Do not upload results to the public repository; review median images and metadata before sharing outside the research team. The [MONAI dataset](https://registry.opendata.aws/clinical-ultrasound-image-data/) is licensed under CC BY-NC 4.0.
