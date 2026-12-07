@@ -31,6 +31,25 @@ Run the full dataset preparation, training and evaluation:
 
 Rerun the same command to resume. If opening a new terminal, repeat the PATH command. Results: `../unet-model`.
 
+## When training has finished
+
+Wait for the training command to finish successfully. Check that `development/medians/Complete.json` and the following files in `../unet-model` exist: `model.pt`, `checkpoint.pt`, `trace.json`, `cases.csv`, `metrics.json`.
+
+From the `auto-us-qa` folder in PowerShell, insert a USB memory stick (replace `E:` with its actual drive letter):
+
+```powershell
+$destination = "E:\Auto-US-QA-results"
+New-Item -ItemType Directory -Force -Path $destination
+Copy-Item ..\unet-model -Destination $destination -Recurse
+Copy-Item .\development\medians -Destination $destination -Recurse
+Copy-Item .\settings.json -Destination $destination
+git rev-parse HEAD | Set-Content "$destination\commit.txt"
+```
+
+Check the copied files before safely ejecting the drive. Return this folder to Sam. Do not copy the raw DICOM files, `monai-cache` or `.venv`. The checkpoint allows training to resume with the original median data and settings. Keep the original files until the transfer is verified.
+
+For initial review, share `metrics.json`, `cases.csv`, `trace.json`, `medians/Complete.json` and `commit.txt`. Keep the full trained model, checkpoint and medians for subsequent analysis. Review median images and metadata (which may contain scanner/probe identifiers) before sharing outside the research team; do not commit them or the model files to the public repository. Retain the MONAI attribution and noncommercial-use restrictions.
+
 ## Method and outputs
 
 The preparation stage visits every indexed MONAI study archive without sampling quotas or size caps. It downloads one archive into RAM and processes individual DICOMs using the existing geometry checks. Only eligible single-frame B-mode linear/curved images contribute; rejected files and cine objects are counted. The temporary processed-array SQLite cache is outside the repository in `../monai-cache`; rerunning resumes completed studies. Allow several GB of disk space for this cache and sufficient RAM for the largest archive. After successful export it can be removed manually.
