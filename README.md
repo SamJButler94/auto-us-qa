@@ -2,9 +2,9 @@
 
 Train a physics-informed U-Net to locate persistent ultrasound probe dropout and estimate its width, depth and displayed intensity deficit.
 
-## Run locally (Windows Command Prompt (cmd))
+## Run locally (Windows Command Prompt)
 
-Install Python 3.10–3.13 and Git first. For a new checkout:
+Install 64-bit Python 3.12, Git and the latest AMD Radeon driver first. For a new checkout:
 
 ```cmd
 git clone https://github.com/SamJButler94/auto-us-qa.git
@@ -12,24 +12,34 @@ cd auto-us-qa
 winget install --id UB-Mannheim.TesseractOCR --exact
 set "PATH=%PATH%;C:\Program Files\Tesseract-OCR"
 tesseract --version
-python -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pip install torch
 ```
 
-For an NVIDIA GPU, use the CUDA installation command from the [PyTorch selector](https://pytorch.org/get-started/locally/) instead of the last line (replace `pip` with `.\.venv\Scripts\python.exe -m pip`). Verify CUDA:
+### AMD Radeon RX 6800 (16 GB)
+
+Install the AMD TheRock ROCm PyTorch build for gfx1030 ([AMD release instructions](https://github.com/ROCm/TheRock/blob/main/RELEASES.md)). Do not install ordinary PyTorch first.
 
 ```cmd
-.\.venv\Scripts\python.exe -c "import torch; print(torch.cuda.is_available())"
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ "torch[device-gfx1030]"
 ```
+
+Verify that GPU convolution and backpropagation work before downloading the dataset:
+
+```cmd
+.\.venv\Scripts\python.exe -c "import torch; assert torch.version.hip and torch.cuda.is_available(); print(torch.cuda.get_device_name(0)); m=torch.nn.Conv2d(1,8,3).cuda(); m(torch.rand(2,1,80,256,device='cuda')).mean().backward(); torch.cuda.synchronize(); print('GPU test passed')"
+```
+
+ROCm uses PyTorch's `cuda` device API even on AMD hardware. If installation or the test fails, stop and report the error rather than starting CPU training. This installation route has not yet been tested on the RX 6800 used for this project. For NVIDIA use the [PyTorch selector](https://pytorch.org/get-started/locally/); for CPU-only use `pip install torch` in the virtual environment.
 
 Run the full dataset preparation, training and evaluation:
 
 ```cmd
-.\.venv\Scripts\python.exe -m development.run --accept-noncommercial
+.\.venv\Scripts\python.exe -m development.run --accept-noncommercial --device cuda
 ```
 
-Rerun the same command to resume. If opening a new terminal, repeat the PATH command. Results: `../unet-model`.
+For intentional CPU-only training, replace `--device cuda` with `--device cpu`. Rerun the same command to resume. If opening a new terminal, repeat the PATH command. Results: `../unet-model`.
 
 ## When training has finished
 
