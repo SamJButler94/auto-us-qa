@@ -1,0 +1,100 @@
+{
+  "sampling_and_aggregation": {
+    "analysis_depth_mm": 20,
+    "axial_sample_spacing_mm": 0.25,
+    "lateral_samples_per_element_pitch": 2,
+    "reference_probe_design": {
+      "linear": {
+        "element_pitch_mm": 0.21
+      },
+      "curved": {
+        "element_pitch_mm": 0.3
+      }
+    }
+  },
+  "geometry_validation": {
+    "geometry_fit_tolerance_mm": 1.5,
+    "surface_fit_tolerance_mm": 0.9,
+    "surface_transition_check_distance_mm": 1.5,
+    "minimum_curved_surface_support_fraction": 0.95,
+    "geometry_coverage_edge_exclusion_fraction": 0.02,
+    "minimum_sampling_coverage_fraction": 0.9,
+    "minimum_proximal_coverage_fraction": 0.85,
+    "allow_unverified_geometry": true
+  },
+  "aperture_matching": {
+    "aperture_width_tolerance_mm": 3,
+    "aperture_width_tolerance_fraction": 0.08,
+    "aperture_angle_tolerance_deg": 3,
+    "pooling_steering_tolerance_deg": 5
+  },
+  "intensity_normalisation": {
+    "enable_depth_normalisation": true,
+    "depth_normalisation_smoothing_sigma_mm": 1,
+    "depth_normalisation_floor_fraction": 0.25
+  },
+  "probe_identification": {
+    "enable_ocr_fallback": true,
+    "minimum_ocr_word_confidence": 80,
+    "probe_model_aliases": {},
+    "vendor_identification_rules": [],
+    "probe_geometry": {
+      "PHILIPS": {
+        "X51": "sector",
+        "S51": "sector",
+        "S42": "sector",
+        "S83": "sector",
+        "S124": "sector",
+        "X61": "sector",
+        "X72": "sector",
+        "X72T": "sector",
+        "X82T": "sector",
+        "S73T": "sector"
+      },
+      "GE": {
+        "C16D": "curved",
+        "C29D": "curved",
+        "C15D": "curved",
+        "RM7C": "curved",
+        "RM6C": "curved",
+        "RIC59D": "curved",
+        "RIC612D": "curved",
+        "M5SCD": "sector",
+        "M5SCRS": "sector",
+        "M5SC": "sector",
+        "6SCD": "sector",
+        "6SD": "sector",
+        "6SRS": "sector",
+        "12SD": "sector",
+        "12SRS": "sector",
+        "3SCRS": "sector",
+        "6TCRS": "sector"
+      },
+      "SIEMENS": {
+        "4V1": "sector",
+        "5V1": "sector",
+        "8V3": "sector",
+        "10V4": "sector",
+        "5Z1": "sector",
+        "4V1C": "sector"
+      },
+      "CANON": {
+        "PST30BT": "sector",
+        "PST25SX": "sector",
+        "I6SVX1": "sector",
+        "I7SVX2": "sector"
+      },
+      "MINDRAY": {
+        "SP51S": "sector",
+        "SP51U": "sector",
+        "P42": "sector",
+        "P73": "sector",
+        "P73TS": "sector"
+      }
+    }
+  },
+  "output_and_performance": {
+    "median_png_max_intensity": 4,
+    "median_calculation_memory_mb": 128
+  }
+}
