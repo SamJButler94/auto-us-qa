@@ -1,8 +1,6 @@
 # Auto US QA: U-Net dropout research
 
-Train a physics-informed U-Net to locate persistent ultrasound probe dropout and estimate its width, depth and displayed intensity deficit.
-
-## Run locally (Windows Command Prompt)
+## Install
 
 Install 64-bit Python 3.12, Git and the latest NVIDIA graphics driver first. For a new checkout:
 
@@ -15,8 +13,6 @@ tesseract --version
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
-
-### NVIDIA GPU (CUDA)
 
 Install the CUDA 12.8 build of PyTorch ([official PyTorch instructions](https://pytorch.org/get-started/previous-versions/)). A separate CUDA Toolkit installation is not required.
 
