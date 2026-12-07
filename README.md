@@ -4,7 +4,7 @@ Train a physics-informed U-Net to locate persistent ultrasound probe dropout and
 
 ## Run locally (Windows Command Prompt)
 
-Install 64-bit Python 3.12, Git and the latest AMD Radeon driver first. For a new checkout:
+Install 64-bit Python 3.12, Git and the latest NVIDIA graphics driver first. For a new checkout:
 
 ```cmd
 git clone https://github.com/SamJButler94/auto-us-qa.git
@@ -16,22 +16,23 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### AMD Radeon RX 6800 (16 GB)
+### NVIDIA GPU (CUDA)
 
-Install the AMD TheRock ROCm PyTorch build for gfx1030 ([AMD release instructions](https://github.com/ROCm/TheRock/blob/main/RELEASES.md)). Do not install ordinary PyTorch first.
+Install the CUDA 12.8 build of PyTorch ([official PyTorch instructions](https://pytorch.org/get-started/previous-versions/)). A separate CUDA Toolkit installation is not required.
 
 ```cmd
+nvidia-smi
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ "torch[device-gfx1030]"
+.\.venv\Scripts\python.exe -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
 ```
 
-Verify that GPU convolution and backpropagation work before downloading the dataset:
+Verify GPU convolution and backpropagation before downloading the dataset:
 
 ```cmd
-.\.venv\Scripts\python.exe -c "import torch; assert torch.version.hip and torch.cuda.is_available(); print(torch.cuda.get_device_name(0)); m=torch.nn.Conv2d(1,8,3).cuda(); m(torch.rand(2,1,80,256,device='cuda')).mean().backward(); torch.cuda.synchronize(); print('GPU test passed')"
+.\.venv\Scripts\python.exe -c "import torch; assert torch.version.cuda and torch.cuda.is_available(); print(torch.cuda.get_device_name(0)); m=torch.nn.Conv2d(1,8,3).cuda(); m(torch.rand(2,1,80,256,device='cuda')).mean().backward(); torch.cuda.synchronize(); print('GPU test passed')"
 ```
 
-ROCm uses PyTorch's `cuda` device API even on AMD hardware. If installation or the test fails, stop and report the error rather than starting CPU training. This installation route has not yet been tested on the RX 6800 used for this project. For NVIDIA use the [PyTorch selector](https://pytorch.org/get-started/locally/); for CPU-only use `pip install torch` in the virtual environment.
+If installation or the GPU test fails, stop and report the error. An older NVIDIA GPU may require a different PyTorch/CUDA build.
 
 Run the full dataset preparation, training and evaluation:
 
@@ -39,7 +40,7 @@ Run the full dataset preparation, training and evaluation:
 .\.venv\Scripts\python.exe -m development.run --accept-noncommercial --device cuda
 ```
 
-For intentional CPU-only training, replace `--device cuda` with `--device cpu`. Rerun the same command to resume. If opening a new terminal, repeat the PATH command. Results: `../unet-model`.
+Rerun the same command to resume. If opening a new terminal, repeat the PATH command. Results: `../unet-model`.
 
 ## When training has finished
 
