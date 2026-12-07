@@ -11,6 +11,8 @@ from zipfile import ZipFile
 import multiprocessing as mp
 import subprocess
 import sys
+import time
+from collections import Counter
 
 import pydicom
 from development.source import BASE, studies
@@ -85,19 +87,30 @@ def main():
             for i,(subject,archive,maker) in enumerate(candidates,1):
                 if con.execute("select 1 from completed where archive=?",(archive,)).fetchone():
                     continue
-                with ZipFile(io.BytesIO(download(BASE+archive))) as z:
+                start=time.perf_counter()
+                raw_archive=download(BASE+archive)
+                download_time=time.perf_counter()-start
+                timing=Counter()
+                files=0
+                with ZipFile(io.BytesIO(raw_archive)) as z:
                     jobs=members(z,subject,con)
                     while chunk:=list(islice(jobs,2*a.workers)):
                         for (key,_), result in zip(chunk,pool.map(process_bytes,[raw for _,raw in chunk])):
-                            reason,uid,identity,geometry,data,study,_=result
+                            reason,uid,identity,geometry,data,study,elapsed=result
+                            timing.update(elapsed)
+                            files+=1
                             uid=digest(uid) if uid and reason=="Accepted" else None
                             if uid and con.execute("select 1 from done where uid=?",(uid,)).fetchone():
                                 reason,uid,data="DuplicateUID",None,None
                             con.execute(INSERT,(key,reason,uid,identity,geometry,data,digest("MONAI:"+subject)))
                         con.commit()
+                del raw_archive
                 con.execute("insert into completed values (?)",(archive,))
                 con.commit()
-                print(f"Study {i}/{len(candidates)} complete",flush=True)
+                print(f"Study {i}/{len(candidates)} complete | {files} analysed | "
+                      f"wall {time.perf_counter()-start:.1f}s | download {download_time:.1f}s | "
+                      f"OCR {timing['ocr_subset']:.1f}s | geometry {timing['geometry_and_sampling']:.1f}s | "
+                      f"prepare {timing['prepare']:.1f}s (summed worker time)",flush=True)
         counts=dict(con.execute("select reason,count(*) from done group by reason"))
     write_json(a.cache/"AcquisitionSummary.json",{"studies":len(candidates),"counts":counts})
     subprocess.run([sys.executable,"-m","development.reconstruct_monai_medians","--cache",str(a.cache),"--output",str(a.output)],check=True)

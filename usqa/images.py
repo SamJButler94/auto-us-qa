@@ -1,3 +1,5 @@
+from collections import OrderedDict
+import hashlib
 import numpy as np
 from pydicom.pixels import apply_color_lut, pixel_array
 from scipy import ndimage as ndi
@@ -46,6 +48,10 @@ def pixels(ds,box,frame_index=None):
         raise Reject("InvalidPixelData")
     return gray,gray[y0:y1,x0:x1]
 
+_ocr_cache=OrderedDict()
+_OCR_CACHE_SIZE=512
+
+
 def ocr_outside(gray,box,cfg,rule,mask=None):
     if not cfg["enable_ocr_fallback"]:
         return ""
@@ -69,11 +75,22 @@ def ocr_outside(gray,box,cfg,rule,mask=None):
         if hi<=lo:
             continue
         im=((im-lo)*255/(hi-lo)).astype(np.uint8)
+        # Reuse only byte-identical normalised OCR crops and the same confidence threshold.
+        # Text remains in this worker's bounded RAM cache; never persist or print it.
+        key=(im.shape,hashlib.sha256(im.tobytes()).digest(),cfg["minimum_ocr_word_confidence"])
+        if key in _ocr_cache:
+            _ocr_cache.move_to_end(key)
+            parts.append(_ocr_cache[key])
+            continue
         try:
             data=pytesseract.image_to_data(Image.fromarray(im).resize((im.shape[1]*2,im.shape[0]*2),Image.Resampling.BICUBIC),config="--psm 11",output_type=pytesseract.Output.DICT)
         except (pytesseract.TesseractError,pytesseract.TesseractNotFoundError):
             return ""
-        parts.append(" ".join(str(w) if float(c)>=cfg["minimum_ocr_word_confidence"] else "#" for w,c in zip(data["text"],data["conf"])))
+        words=" ".join(str(w) if float(c)>=cfg["minimum_ocr_word_confidence"] else "#" for w,c in zip(data["text"],data["conf"]))
+        _ocr_cache[key]=words
+        if len(_ocr_cache)>_OCR_CACHE_SIZE:
+            _ocr_cache.popitem(last=False)
+        parts.append(words)
     # Never persist or print raw OCR; it may contain identifiers.
     return "\n".join(parts)
 

@@ -1,18 +1,14 @@
 import numpy as np
 from scipy import ndimage as ndi
 from scipy.optimize import least_squares
+from .morphology import disk_opening
 
 class ArcError(Exception):
     pass
 
 def clean_proximal_mask(mask,dx,dy):
     """Remove narrow attached annotations for geometry fitting only."""
-    radius=1.5
-    ry,rx=int(np.ceil(radius/dy)),int(np.ceil(radius/dx))
-    y,x=np.ogrid[-ry:ry+1,-rx:rx+1]
-    disk=(x*dx)**2+(y*dy)**2<=radius**2
-    padded=np.pad(mask,((ry,ry),(rx,rx)),mode="edge")
-    opened=ndi.binary_opening(padded,structure=disk)[ry:-ry,rx:-rx]
+    opened=disk_opening(mask,dx,dy,radius=1.5)
     labels,n=ndi.label(opened)
     if not n:
         return mask

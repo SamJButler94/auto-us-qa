@@ -3,6 +3,7 @@ import numpy as np
 from scipy import ndimage as ndi
 from .metadata import Reject
 from .analysis import lateral_columns
+from .morphology import rectangle
 from .proximal import proximal_parameters, refine_arc, clean_proximal_mask, ArcError
 
 @dataclass
@@ -36,13 +37,11 @@ def mask_from_pixels(im,dx,dy):
     # Remove thin disconnected screen text and links before filling the field.
     # Only the mask is changed, never the sampled intensity image.
     oy=max(1,int(round(.35/dy))); ox=max(1,int(round(.35/dx)))
-    kernel=np.ones((2*oy+1,2*ox+1),bool)
-    padded=np.pad(mask,((oy,oy),(ox,ox)),mode="edge")
-    opened=ndi.binary_opening(padded,structure=kernel)[oy:-oy,ox:-ox]
+    opened=rectangle(mask,oy,ox,opening=True)
     if opened.any():
         mask=opened
     ry=max(1,int(round(0.8/dy))); rx=max(1,int(round(0.8/dx)))
-    mask=ndi.binary_closing(np.pad(mask,((ry,ry),(rx,rx)),mode="edge"),structure=np.ones((2*ry+1,2*rx+1)))[ry:-ry,rx:-rx]
+    mask=rectangle(mask,ry,rx,opening=False)
     mask=ndi.binary_fill_holes(largest(mask))
     return mask
 
